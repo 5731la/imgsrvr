@@ -9,18 +9,18 @@ services:
       BASE_URL: ${BASE_URL}
       FCGI_ADDR: :9001
       IMG_STORE: /data/images
-      LOGGING_LEVEL: ${LOGGING_LEVEL:-2}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-ImgSrvr}
+      LOGGING_LEVEL: ${LOGGING_LEVEL}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_HOST: db
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_PORT: 3306
-      MYSQL_USER: ${MYSQL_USER:-imgsrvr}
-      RECAPTCHA_PRIVATE_KEY: ${RECAPTCHA_PRIVATE_KEY:-}
-      RECAPTCHA_PUBLIC_KEY: ${RECAPTCHA_PUBLIC_KEY:-}
-      SQL_ACC: ${MYSQL_USER:-imgsrvr}:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
-      URL_PREFIX: ${URL_PREFIX:-/}
+      MYSQL_USER: ${MYSQL_USER}
+      RECAPTCHA_PRIVATE_KEY: ${RECAPTCHA_PRIVATE_KEY}
+      RECAPTCHA_PUBLIC_KEY: ${RECAPTCHA_PUBLIC_KEY}
+      SQL_ACC: ${MYSQL_USER}
+      URL_PREFIX: ${URL_PREFIX}
     ports:
-      - "127.0.0.1:${FCGI_PORT:-9001}:9001"
+      - "127.0.0.1:${FCGI_PORT}:9001"
     volumes:
       - image_data:/data
       - app_logs:/app/log
@@ -29,10 +29,10 @@ services:
     image: mysql:8.4
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-ImgSrvr}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
-      MYSQL_USER: ${MYSQL_USER:-imgsrvr}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER}
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s

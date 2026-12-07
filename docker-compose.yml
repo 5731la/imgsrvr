@@ -1,3 +1,5 @@
+version: "2.4"
+
 services:
   app:
     build: .
@@ -14,7 +16,7 @@ services:
       MYSQL_HOST: db
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_PORT: 3306
-      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_USER: ${MYSQL_USER}:${MYSQL_PASSWORD}
       RECAPTCHA_PRIVATE_KEY: ${RECAPTCHA_PRIVATE_KEY}
       RECAPTCHA_PUBLIC_KEY: ${RECAPTCHA_PUBLIC_KEY}
       SQL_ACC: ${MYSQL_USER}

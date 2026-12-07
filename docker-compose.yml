@@ -6,7 +6,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      BASE_URL: ${BASE_URL:-}
+      BASE_URL: ${BASE_URL}
       FCGI_ADDR: :9001
       IMG_STORE: /data/images
       LOGGING_LEVEL: ${LOGGING_LEVEL:-2}

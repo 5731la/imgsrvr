@@ -9,7 +9,7 @@ Initialize the required passwords and start the application:
 
 ```sh
 cp .env.example .env
-# Edit .env and set strong MYSQL_ROOT_PASSWORD and MYSQL_PASSWORD values.
+# Edit .env: set strong MySQL passwords and your public BASE_URL.
 docker compose up --build -d
 ```
 
@@ -18,9 +18,10 @@ and uploaded images in named volumes, and waits for MySQL to become healthy
 before starting the app. Port 9001 is FastCGI, not HTTP; point a web server such
 as nginx at it. MySQL is not published to the host.
 
-The app and MySQL credentials are configured through `.env`. Set
-`BASE_URL`, `URL_PREFIX`, and the reCAPTCHA keys for your deployment. For
-details about the old application tables, see `db/init/001-schema.sql`.
+The app and MySQL credentials are configured through `.env`. Set `BASE_URL` to
+the public URL where the app is served (for example, `https://images.example.com`),
+along with `URL_PREFIX` and the reCAPTCHA keys for your deployment. For details
+about the old application tables, see `db/init/001-schema.sql`.
 
 ## Import an existing host MySQL database
 

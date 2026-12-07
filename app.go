@@ -12,21 +12,25 @@ import (
 	"path/filepath"
 	"time"
 
-	hasholdkeys "./scripts/HashOldKeys"
-	"./server"
+	"github.com/5731la/imgsrvr/internal/dbconfig"
+	hasholdkeys "github.com/5731la/imgsrvr/scripts/HashOldKeys"
+	"github.com/5731la/imgsrvr/server"
 
 	"github.com/gidoBOSSftw5731/log"
 	_ "github.com/go-sql-driver/mysql"
 )
 
 // createImgDir creates all image storage directories
-func createImgDir(imgStore string) {
+func createImgDir(imgStore string) error {
 	for f := 0; f < 16; f++ {
 		for s := 0; s < 16; s++ {
-			os.MkdirAll(filepath.Join(imgStore, fmt.Sprintf("%x/%x", f, s)), 0755)
+			if err := os.MkdirAll(filepath.Join(imgStore, fmt.Sprintf("%x/%x", f, s)), 0755); err != nil {
+				return fmt.Errorf("create image directory: %w", err)
+			}
 		}
 	}
 	fmt.Println("Finished making/Verifying the directories!")
+	return nil
 }
 
 func logger() error {
@@ -54,26 +58,24 @@ func logger() error {
 		log.EnableLevel("trace")
 	}
 	//Set logging path
+	if err := os.MkdirAll("log", 0755); err != nil {
+		return fmt.Errorf("could not create log directory: %w", err)
+	}
 	logPath := path.Join("log/" + time.Now().Format("20060102"))
 	logLatestPath := path.Join("log/" + "latest")
 	logFile, err := os.OpenFile(logPath, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
 	if err != nil {
 		return fmt.Errorf("couldnt open Time dependent logfile(%v): %v", logPath, err)
 	}
-	defer logFile.Close()
-
-	if _, err := os.Stat(logLatestPath); err == nil {
-		err = os.Remove(logLatestPath)
-	}
-
-	if err != nil {
-		return fmt.Errorf("Couldnt remove latest log file(%v) even though we didnt see it: %v", logLatestPath, err)
+	if err := os.Remove(logLatestPath); err != nil && !os.IsNotExist(err) {
+		logFile.Close()
+		return fmt.Errorf("could not remove latest log file(%v): %w", logLatestPath, err)
 	}
 	logLatest, err := os.OpenFile(logLatestPath, os.O_RDWR|os.O_CREATE|os.O_APPEND, 0644)
 	if err != nil {
+		logFile.Close()
 		return fmt.Errorf("couldnt open non-Time dependent logfile(%v): %v", logLatestPath, err)
 	}
-	defer logLatest.Close()
 
 	mw := io.MultiWriter(os.Stdout, logFile, logLatest)
 	log.SetOutput(mw)
@@ -97,24 +99,35 @@ func isFlagPassed() {
 
 }
 
-//When everything gets set up, all page setup above this
+// When everything gets set up, all page setup above this
 func main() {
 	isFlagPassed()
-	go createImgDir(imgStore)
 
 	fmt.Println("Starting the program.")
-	listener, _ := net.Listen("tcp", "127.0.0.1:9001")
+	if err := createImgDir(imgStore); err != nil {
+		fmt.Printf("image storage setup failed: %v\n", err)
+		os.Exit(1)
+	}
+	listener, err := net.Listen("tcp", fcgiAddr)
+	if err != nil {
+		fmt.Printf("FastCGI listener failed: %v\n", err)
+		os.Exit(1)
+	}
 	fmt.Println("Started the listener.")
 	srv := server.NewFastCGIServer(urlPrefix, imgStore, baseURL, sqlAcc, recaptchaPrivKey, recaptchaPubKey, imgHash)
 	fmt.Println("Starting the fcgi.")
 
-	// I reccomend blocking 3306 in your firewall unless you use the port elsewhere
-	db, err := sql.Open("mysql", fmt.Sprintf("%s@tcp(127.0.0.1:3306)/ImgSrvr", sqlAcc))
+	// I recommend blocking 3306 in your firewall unless you use the port elsewhere.
+	db, err := sql.Open("mysql", dbconfig.DSN(sqlAcc))
 	if err != nil {
-		fmt.Println("Oh noez, could not connect to database")
-		return
+		fmt.Printf("could not configure database connection: %v\n", err)
+		os.Exit(1)
 	}
 	defer db.Close()
+	if err := db.Ping(); err != nil {
+		fmt.Printf("could not connect to database: %v\n", err)
+		os.Exit(1)
+	}
 	fmt.Println("Oi, mysql did thing")
 
 	//Enable logging
@@ -133,5 +146,7 @@ func main() {
 	log.Debugf("Heres the prefix for the url, dummy: %s \n", urlPrefix)
 	//end of Debug
 
-	fcgi.Serve(listener, srv) //end of request
+	if err := fcgi.Serve(listener, srv); err != nil {
+		log.Fatalf("FastCGI server failed: %v", err)
+	}
 }

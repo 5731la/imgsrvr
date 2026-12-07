@@ -11,7 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	server "../../server/selector/tools"
+	"github.com/5731la/imgsrvr/internal/dbconfig"
+	server "github.com/5731la/imgsrvr/server/selector/tools"
 	"github.com/gidoBOSSftw5731/log"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -57,7 +58,7 @@ func GenerateRandomString(s int) (string, error) {
 }
 
 func startSQL(sqlAcc string) *sql.DB {
-	db, err := sql.Open("mysql", fmt.Sprintf("%s@tcp(127.0.0.1:3306)/ImgSrvr", sqlAcc))
+	db, err := sql.Open("mysql", dbconfig.DSN(sqlAcc))
 	if err != nil {
 		log.Error("Oh noez, could not connect to database")
 		log.Errorf("Error in SQL! %v", err)

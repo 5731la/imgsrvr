@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/5731la/imgsrvr/internal/dbconfig"
 	"github.com/gidoBOSSftw5731/log"
 )
 
@@ -26,7 +27,7 @@ const (
 )
 
 func startSQL(sqlAcc string) *sql.DB {
-	db, err := sql.Open("mysql", fmt.Sprintf("%s@tcp(127.0.0.1:3306)/ImgSrvr", sqlAcc))
+	db, err := sql.Open("mysql", dbconfig.DSN(sqlAcc))
 	if err != nil {
 		log.Error("Oh noez, could not connect to database")
 		log.Errorf("Error in SQL! %v", err)
@@ -39,7 +40,7 @@ func startSQL(sqlAcc string) *sql.DB {
 	return db
 }
 
-//DeleteKeySite is a function to remove the cookie from the user and the key from the db
+// DeleteKeySite is a function to remove the cookie from the user and the key from the db
 func DeleteKeySite(resp http.ResponseWriter, req *http.Request, sqlAcc string) {
 	cookie, err := req.Cookie("session")
 	if err != nil {
@@ -58,9 +59,9 @@ func deleteKey(resp http.ResponseWriter, db *sql.DB, token string) error {
 	return err
 }
 
-//New is a function to create a new session cookie and write it to the client.
-//Im relying on an external system to not overwrite the cookie, though a check
-//will be present, returning err SESSION_EXISTS
+// New is a function to create a new session cookie and write it to the client.
+// Im relying on an external system to not overwrite the cookie, though a check
+// will be present, returning err SESSION_EXISTS
 func New(resp http.ResponseWriter, req *http.Request, sqlAcc string) error {
 	log.Traceln("Beginning to make a new session for the client")
 	lastcookie, _ := req.Cookie("session")
@@ -104,7 +105,7 @@ func New(resp http.ResponseWriter, req *http.Request, sqlAcc string) error {
 	return nil
 }
 
-//Verify cookies to make sure they aren't expired or invalid.
+// Verify cookies to make sure they aren't expired or invalid.
 func Verify(resp http.ResponseWriter, req *http.Request, sqlAcc string, user *string) (bool, error) {
 	log.Traceln("Beginning to check the key")
 	OK := true

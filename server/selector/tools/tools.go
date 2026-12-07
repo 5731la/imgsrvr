@@ -17,8 +17,8 @@ import (
 	"text/template"
 	"time"
 
-	"../../sessions"
-
+	"github.com/5731la/imgsrvr/internal/dbconfig"
+	"github.com/5731la/imgsrvr/server/sessions"
 	"github.com/gidoBOSSftw5731/log"
 	"github.com/haisum/recaptcha"
 	"golang.org/x/crypto/bcrypt"
@@ -29,20 +29,20 @@ var (
 	keys        = make(map[string]bool)
 )
 
-//hashable is a struct of all the information necessary to check a password hash
+// hashable is a struct of all the information necessary to check a password hash
 type hashable struct {
 	key, salt, origHash *string
 	pepper              string
 }
 
-//hashes is a struct to hold an array of hashes, a few other details are passed for later processing.
+// hashes is a struct to hold an array of hashes, a few other details are passed for later processing.
 type hashes struct {
 	arr [52]hashable
 	ok  bool
 	wg  *sync.WaitGroup
 }
 
-//Config is a struct for importing the config from main.go
+// Config is a struct for importing the config from main.go
 type Config struct {
 	URLPrefix, ImgStore, BaseURL, SQLAcc, RecaptchaPrivKey, RecaptchaPubKey string
 	ImgHash                                                                 int
@@ -53,21 +53,21 @@ const (
 	cost     = 15
 )
 
-//TData is a struct for HTTP inputs.
+// TData is a struct for HTTP inputs.
 type TData struct {
 	CaptchaPub  string
 	URLPrefix   string
 	ExtraString string
 }
 
-//FileHeader is used for when you download a file from the client. It stores all relevant information in Header.
+// FileHeader is used for when you download a file from the client. It stores all relevant information in Header.
 type FileHeader struct {
 	Filename string
 	Header   textproto.MIMEHeader
 	// contains filtered or unexported fields
 }
 
-//files is used for implementing user-data into SQL databases... in theory..
+// files is used for implementing user-data into SQL databases... in theory..
 type files struct {
 	Hash        string
 	UploaderKey string
@@ -75,7 +75,7 @@ type files struct {
 	UploaderIP  string
 }
 
-//Cookie is a struct for creating data for cookies
+// Cookie is a struct for creating data for cookies
 type Cookie struct {
 	Name       string
 	Value      string
@@ -94,7 +94,7 @@ type Cookie struct {
 	Unparsed []string // Raw text of unparsed attribute-value pairs
 }
 
-//AppPage is a standard func for the setup of the main page.
+// AppPage is a standard func for the setup of the main page.
 func AppPage(resp http.ResponseWriter, req *http.Request, config Config) {
 	firstPageTemplate := template.New("first page templated.")
 
@@ -127,7 +127,7 @@ func AppPage(resp http.ResponseWriter, req *http.Request, config Config) {
 
 }
 
-//Directory is a function that opens up the directory of things.
+// Directory is a function that opens up the directory of things.
 func Directory(resp http.ResponseWriter, req *http.Request, config Config) {
 	pageTemplate := template.New("first page templated.")
 	content, err := ioutil.ReadFile("server/selector/modules/directory.html")
@@ -151,7 +151,7 @@ func Directory(resp http.ResponseWriter, req *http.Request, config Config) {
 
 }
 
-//SignIn is a function to generate a sign in page
+// SignIn is a function to generate a sign in page
 func SignIn(resp http.ResponseWriter, req *http.Request, config Config) {
 	pageTemplate := template.New("signin page templated.")
 	content, err := ioutil.ReadFile("server/signin.html")
@@ -183,7 +183,7 @@ func SignIn(resp http.ResponseWriter, req *http.Request, config Config) {
 	}
 }
 
-//LoginHandler handles the login on the login page
+// LoginHandler handles the login on the login page
 func LoginHandler(resp http.ResponseWriter, req *http.Request, config Config) {
 	log.Traceln("logging someone in!")
 
@@ -209,9 +209,9 @@ func LoginHandler(resp http.ResponseWriter, req *http.Request, config Config) {
 
 }
 
-//SendImg is a page for sending pics
+// SendImg is a page for sending pics
 func SendImg(resp http.ResponseWriter, req *http.Request, img string, config Config) {
-	db, err := sql.Open("mysql", fmt.Sprintf("%s@tcp(127.0.0.1:3306)/ImgSrvr", config.SQLAcc))
+	db, err := sql.Open("mysql", dbconfig.DSN(config.SQLAcc))
 	if err != nil {
 		log.Errorln("Oh noez, could not connect to database")
 		ErrorHandler(resp, req, 500, "Internal Error")
@@ -288,7 +288,7 @@ func SendImg(resp http.ResponseWriter, req *http.Request, img string, config Con
 	return
 }
 
-//ErrorHandler is a function to handle HTTP errors
+// ErrorHandler is a function to handle HTTP errors
 func ErrorHandler(resp http.ResponseWriter, req *http.Request, status int, alert string) {
 	resp.WriteHeader(status)
 	log.Error("artifical http error: ", status)
@@ -471,7 +471,7 @@ func checkKey(resp http.ResponseWriter, req *http.Request, inputKey, sqlAcc stri
 		log.Errorln(err)
 	}
 
-	db, err := sql.Open("mysql", fmt.Sprintf("%s@tcp(127.0.0.1:3306)/ImgSrvr", sqlAcc))
+	db, err := sql.Open("mysql", dbconfig.DSN(sqlAcc))
 	if err != nil {
 		log.Errorln("Oh noez, could not connect to database")
 		return false, false
@@ -524,7 +524,7 @@ func CheckCaptcha(response, priv string) (bool, error) {
 	return isValid, err
 }
 
-//Upload is the func to take the users file  and upload it.
+// Upload is the func to take the users file  and upload it.
 func Upload(resp http.ResponseWriter, req *http.Request, config Config) /*(string, error)*/ {
 	//fmt.Println("[DEBUG ONLY] Key is:", inputKey) // have this off unless testing
 
@@ -568,7 +568,7 @@ func Upload(resp http.ResponseWriter, req *http.Request, config Config) /*(strin
 
 	}
 	if req.Method == "POST" {
-		db, err := sql.Open("mysql", fmt.Sprintf("%s@tcp(127.0.0.1:3306)/ImgSrvr", config.SQLAcc))
+		db, err := sql.Open("mysql", dbconfig.DSN(config.SQLAcc))
 		if err != nil {
 			log.Error("Oh noez, could not connect to database")
 			return

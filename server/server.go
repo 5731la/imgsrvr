@@ -5,18 +5,17 @@ import (
 	"strings"
 
 	//raven "github.com/getsentry/raven-go"<<<<<<< staging
-	"./selector"
-	"./selector/tools"
-
+	"github.com/5731la/imgsrvr/server/selector"
+	"github.com/5731la/imgsrvr/server/selector/tools"
 	"github.com/gidoBOSSftw5731/log"
 )
 
-//FastCGIServer is how the config constants get to the server package.
+// FastCGIServer is how the config constants get to the server package.
 type FastCGIServer struct {
 	config tools.Config
 }
 
-//NewFastCGIServer is an implementation of fastcgi server.
+// NewFastCGIServer is an implementation of fastcgi server.
 func NewFastCGIServer(URLPrefix, imgStore, baseURL, SQLAcc, recaptchaPrivKey, recaptchaPubKey string, imgHash int) *FastCGIServer {
 	return &FastCGIServer{
 		config: tools.Config{

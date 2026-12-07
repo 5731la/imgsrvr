@@ -11,16 +11,17 @@ import (
 	"path"
 	"strings"
 
-	"../sessions"
-	moocowtools "./modules/ProjectMoocow/tools"
-	moocow "./modules/ProjectMoocow/web"
-	tb "./modules/ProjectTapebucket"
-	"./modules/dwarfism-2.0/dwarfism"
-	"./tools"
+	"github.com/5731la/imgsrvr/internal/dbconfig"
+	moocowtools "github.com/5731la/imgsrvr/server/selector/modules/ProjectMoocow/tools"
+	moocow "github.com/5731la/imgsrvr/server/selector/modules/ProjectMoocow/web"
+	tb "github.com/5731la/imgsrvr/server/selector/modules/ProjectTapebucket"
+	"github.com/5731la/imgsrvr/server/selector/modules/dwarfism-2.0/dwarfism"
+	"github.com/5731la/imgsrvr/server/selector/tools"
+	"github.com/5731la/imgsrvr/server/sessions"
 	"github.com/gidoBOSSftw5731/log"
 )
 
-//Caseable is a struct for passing data to SwitchStatement
+// Caseable is a struct for passing data to SwitchStatement
 type Caseable struct {
 	URLSplit                                        []string
 	URLECount, NumberOfPrefixSlashes, SwitchLen, I1 int
@@ -32,7 +33,7 @@ var (
 	empty = ""
 )
 
-//SwitchStatement is a function holding a switch statement. it is in its own file so that
+// SwitchStatement is a function holding a switch statement. it is in its own file so that
 // webmasters may edit it to fit their configuration
 func SwitchStatement(config tools.Config, obj Caseable) {
 	switch obj.URLSplit[obj.SwitchLen] {
@@ -135,10 +136,12 @@ func SwitchStatement(config tools.Config, obj Caseable) {
 			return
 		}
 
-		sql := moocow.SQLInfo{moocowconfig.DB.User,
-			moocowconfig.DB.Password,
-			moocowconfig.DB.IP,
-			moocowconfig.DB.Port}
+		sql := moocow.SQLInfo{
+			User:     moocowconfig.DB.User,
+			Password: moocowconfig.DB.Password,
+			IP:       moocowconfig.DB.IP,
+			Port:     moocowconfig.DB.Port,
+		}
 
 		log.Debugf("Guild: %v Channel: %v", obj.URLSplit[2], obj.URLSplit[3])
 		webpage, err := moocow.Webpage(obj.URLSplit[2], obj.URLSplit[3], discord, sql,
@@ -191,7 +194,7 @@ func SwitchStatement(config tools.Config, obj Caseable) {
 		req := obj.Req
 		resp := &obj.Resp
 
-		db, err := sql.Open("mysql", fmt.Sprintf("%s@tcp(127.0.0.1:3306)/ImgSrvr", config.SQLAcc))
+		db, err := sql.Open("mysql", dbconfig.DSN(config.SQLAcc))
 		if err != nil {
 			tools.ErrorHandler(*resp, req, 500, "error adding to db")
 			log.Error("Oh noez, could not connect to database")
@@ -233,7 +236,7 @@ func SwitchStatement(config tools.Config, obj Caseable) {
 		req := obj.Req
 		resp := &obj.Resp
 
-		db, err := sql.Open("mysql", fmt.Sprintf("%s@tcp(127.0.0.1:3306)/ImgSrvr", config.SQLAcc))
+		db, err := sql.Open("mysql", dbconfig.DSN(config.SQLAcc))
 		if err != nil {
 			tools.ErrorHandler(*resp, req, 500, "error adding to db")
 			log.Error("Oh noez, could not connect to database")

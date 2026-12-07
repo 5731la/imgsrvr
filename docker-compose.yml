@@ -1,3 +1,5 @@
+version: "2.4"
+
 services:
   app:
     build: .
@@ -17,7 +19,7 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       RECAPTCHA_PRIVATE_KEY: ${RECAPTCHA_PRIVATE_KEY}
       RECAPTCHA_PUBLIC_KEY: ${RECAPTCHA_PUBLIC_KEY}
-      SQL_ACC: ${MYSQL_USER}
+      SQL_ACC: ${MYSQL_USER}:${MYSQL_PASSWORD}
       URL_PREFIX: ${URL_PREFIX}
     ports:
       - "127.0.0.1:${FCGI_PORT}:9001"

@@ -3,6 +3,7 @@ version: "2.4"
 services:
   app:
     build: .
+    image: localhost/imgsrvr:latest
     restart: unless-stopped
     depends_on:
       db:
@@ -16,10 +17,10 @@ services:
       MYSQL_HOST: db
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_PORT: 3306
-      MYSQL_USER: ${MYSQL_USER}:${MYSQL_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER}
       RECAPTCHA_PRIVATE_KEY: ${RECAPTCHA_PRIVATE_KEY}
       RECAPTCHA_PUBLIC_KEY: ${RECAPTCHA_PUBLIC_KEY}
-      SQL_ACC: ${MYSQL_USER}
+      SQL_ACC: ${MYSQL_USER}:${MYSQL_PASSWORD}
       URL_PREFIX: ${URL_PREFIX}
     ports:
       - "127.0.0.1:${FCGI_PORT}:9001"
@@ -28,7 +29,7 @@ services:
       - app_logs:/app/log
 
   db:
-    image: mysql:8.4
+    image: docker.io/library/mysql:8.4
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE}

@@ -7,21 +7,21 @@ if (($# > 1)); then
   exit 2
 fi
 
-if docker compose version >/dev/null 2>&1; then
-  compose=(docker compose)
-elif command -v docker-compose >/dev/null 2>&1; then
-  compose=(docker-compose)
-else
-  echo "Docker Compose is required (docker compose or docker-compose)." >&2
+if ! command -v podman >/dev/null 2>&1; then
+  echo "Podman is required." >&2
+  exit 1
+fi
+if ! command -v podman-compose >/dev/null 2>&1; then
+  echo "podman-compose is required." >&2
   exit 1
 fi
 
 db_service="${MYSQL_SERVICE:-db}"
-"${compose[@]}" up -d "$db_service"
+podman-compose -f compose.yml up -d "$db_service"
 
 ready=0
 for _ in {1..60}; do
-  if "${compose[@]}" exec -T "$db_service" sh -c \
+  if podman-compose -f compose.yml exec -T "$db_service" sh -c \
     'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqladmin ping -h 127.0.0.1 -u root --silent' \
     >/dev/null 2>&1; then
     ready=1
@@ -30,7 +30,7 @@ for _ in {1..60}; do
   sleep 2
 done
 if ((ready == 0)); then
-  echo "Docker MySQL did not become ready." >&2
+  echo "Podman MySQL did not become ready." >&2
   exit 1
 fi
 
@@ -55,5 +55,5 @@ else
     --events \
     --no-create-db \
     "$source_database"
-fi | "${compose[@]}" exec -T "$db_service" sh -c \
+fi | podman-compose -f compose.yml exec -T "$db_service" sh -c \
   'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -u root "$MYSQL_DATABASE"'

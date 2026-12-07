@@ -68,4 +68,4 @@ Add a Go package under `server/selector/modules` and route it from
 `server/selector/selector.go`. Use module-aware import paths rather than
 relative imports.
 
-Copyright 2019 gidoBOSSftw5731
+Copyright 2026 stella

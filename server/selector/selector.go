@@ -12,7 +12,7 @@ import (
 	"strings"
 
 	"github.com/5731la/imgsrvr/internal/dbconfig"
-	moocowtools "github.com/5731la/imgsrvr/server/selector/modules/ProjectMoocow/tools"
+	moocowtools "github.com/5731la/ProjectMoocow/tools"
 	moocow "github.com/5731la/imgsrvr/server/selector/modules/ProjectMoocow/web"
 	tb "github.com/5731la/imgsrvr/server/selector/modules/ProjectTapebucket"
 	"github.com/5731la/imgsrvr/server/selector/modules/dwarfism-2.0/dwarfism"
